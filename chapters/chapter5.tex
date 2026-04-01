@@ -1,0 +1,79 @@
+\chapter{Evaluation and Results}
+\label{ch:results}
+
+We qualitatively evaluate \system using the StreetAware dataset and two case studies. The goal is to illustrate how the system supports event retrieval, multi-entity reasoning, and visual validation of safety-related situations. We use real urban videos to provide concrete examples. We also report expert feedback from structured interviews with domain specialists.
+
+\section{Dataset: StreetAware}
+\label{sec:dataset}
+
+We use the StreetAware dataset~\citep{PRB23}, which contains high-resolution, synchronized, multimodal street-level videos. These videos were captured at busy urban intersections, with privacy preserved through the removal of audio and the automated blurring of all vehicle license plates and human faces. StreetAware focuses on high-activity crossings in Brooklyn, New York, and includes approximately 8 hours of recordings from three distinct intersections.
+
+Unlike traditional automotive datasets captured from a moving ego-vehicle (\emph{e.g.}, KITTI, Cityscapes), StreetAware employs static, multi-angle cameras mounted at intersection corners. This setup provides a stable and wide view of pedestrian--vehicle interactions and the surrounding built environment. It is therefore well-suited for analyzing behaviors such as yielding, jaywalking, and near-miss incidents.
+
+\section{Case Study 1: Conflicts Between Cyclists and Cars}
+\label{sec:case_study_1}
+
+In our taxonomy (Fig.~\ref{fig:taxonomy}), a \emph{Conflict} is a Safety Situation involving two or more dynamic entities whose trajectories bring them into spatial and temporal proximity, creating a risk of collision without an actual crash~\citep{SM17}. This case study examines how \system helps identify and analyze such conflicts between cyclists and vehicles.
+
+The analyst issues the query: \emph{``Are there any significant conflict events involving cyclists and cars (SUV)?''} The Video RAG component retrieves a set of relevant clips and generates a narrative answer, which appears in the Chat Panel (Fig.~\ref{fig:interface}A). The answer highlights three key entities: \emph{dark SUV}, \emph{man on a bike}, and \emph{crosswalk}, and describes their interactions. The knowledge-graph tooltips expose the main relations:
+
+\begin{itemize}
+    \item dark SUV $\xrightarrow{\text{involves}}$ man on a bike;
+    \item dark SUV $\xrightarrow{\text{causes}}$ forces the man on the bike to swerve out of the crosswalk;
+    \item forces the man on the bike to swerve out of the crosswalk $\xrightarrow{\text{causes}}$ creates a near-miss scenario.
+\end{itemize}
+
+These relations collectively characterize the situation as a conflict event.
+
+The Video Player with tracking overlays (Fig.~\ref{fig:interface}B) provides the corresponding visual evidence. The dark SUV and the cyclist are rendered as colored tracks, allowing the analyst to see how the cyclist changes course to avoid the vehicle. Clicking the relevant entities in the Chat Panel centers the playback on the moment of maximum risk and reveals the full trajectories of both actors.
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.85\textwidth}{\vspace{4cm}\centering [Figure placeholder: 3D trajectory chart for Case Study 1]\\
+Green trajectory: man on a bike | Purple trajectory: dark SUV}}
+\caption{Trajectories in Case Study 1. The supporting 3D trajectory chart shows the motion of the man on a bike (green) and the dark SUV (purple) over time. Insets (a)--(c) display key frames: (a)~the onset of the conflict as both approach the crosswalk; (b)~the cyclist leaving the crosswalk while the SUV passes; (c)~the cyclist resuming their trajectory after the near miss.}
+\label{fig:trajectories_cs1}
+\end{figure}
+
+The Related Clips Timeline (Fig.~\ref{fig:interface}C) lists additional clips ranked by semantic similarity to the query. Most retrieved clips depict interactions between cyclists and vehicles at varying levels of risk.
+
+\textbf{Take-away.} \system successfully retrieves conflict events that match the analyst's query and explains them through coordinated narrative, structure, and video. The Chat Panel and knowledge graph clarify which entities and relations define the conflict, the Video Player and trajectory visualization expose how these entities move in space and time, and the Related Clips Timeline situates the event within a broader set of similar scenarios. Together, these components support both the discovery of near-miss events and the nuanced interpretation of their unfolding.
+
+\section{Case Study 2: Follow-up Querying for Risk-Oriented Analysis}
+\label{sec:case_study_2}
+
+A key advantage of a chat-based interface is that analysts can iteratively refine their questions, moving from broad descriptions to targeted risk assessments.
+
+\begin{figure}[H]
+\centering
+\fbox{\parbox{0.85\textwidth}{\vspace{5cm}\centering [Figure placeholder: Follow-up querying for risk-oriented analysis]\\
+(A) Initial Question + Video Player | (B) Follow-up Question + Updated Narrative}}
+\caption{Follow-up querying for risk-oriented analysis. (A)~Initial prompt asking for large vehicles blocking the intersection: the Chat Panel and Video Player highlight a coach bus executing a slow but compliant turning maneuver. (B)~Follow-up prompt explicitly focuses on safety risks associated with that scene: the updated narrative and entity tooltips reveal that a different bus enables an illegal crossing by pedestrians on bicycles.}
+\label{fig:case_study_2}
+\end{figure}
+
+In this case study, we start with a general request: \emph{``Identify any large vehicle blocking the intersection.''} We chose this example because multiple large vehicles traverse the intersection throughout the day. In response, \system retrieves a clip in which a coach bus initially occupies part of the intersection. The Video Player highlights the bus with a bounding box, and the narrative in the Chat Panel explains its behavior: \emph{``The coach bus is initially occupying the intersection. It moves along its trajectory from camera-left to camera-right at a low, constant speed, completing a turning movement without blocking the crosswalk.''} This description, together with the entity-level breakdown in the tooltip, indicates that the bus clears both the crosswalk and the intersection without creating an obstruction. At this stage, the system characterizes the vehicle's behavior as compliant.
+
+However, slow turning movements by large vehicles can still create risky situations, particularly when other road users attempt to exploit temporary gaps. This concern motivates a follow-up question that focuses explicitly on risk: \emph{``Is the bus blocking the intersection being exploited by any pedestrian to act imprudently?''} Since the query builds on the previous clip, the system maintains context while refocusing the narrative toward safety implications. The new answer reveals an emergent pattern: \emph{``Yes, two pedestrians on bicycles exploit the stationary state of the motorized vehicles to perform an illegal crossing. They accept the gap created by the stopped buses and proceed to cross the intersection via the crosswalk despite the traffic light being red for them.''} Entity extraction and the knowledge-graph tooltips make this structure explicit by connecting \textbf{two pedestrians on bicycles} to the action \textbf{perform an illegal crossing} and linking \textbf{stopped buses} to the relation \textbf{causes: accept the gap created by the stopped buses}. In other words, the buses form a visual shield that encourages risky behavior at the crosswalk.
+
+Importantly, the bus implicated in this second narrative is not the original coach bus from the initial query, but a different bus that arrives immediately afterward. This follow-up thus reframes the scene: the initial query shows compliant bus behavior, but the refined question reveals how a subsequent bus creates conditions for an illegal red-light crossing.
+
+\textbf{Take-away.} This case study illustrates how \system supports semantic retrieval and iterative, risk-focused exploration of long-duration urban videos. By allowing follow-up questions anchored to specific clips, the system helps analysts move from verifying compliant vehicle behavior to uncovering subtle safety risks. Here, an illegal crossing emerges due to bus occlusion, and analysts can identify it without manually re-scrubbing the footage.
+
+\section{Expert Feedback}
+\label{sec:expert_feedback}
+
+As part of our evaluation, we conducted semi-structured interviews with two domain experts (an architect and an urban-design scholar), each with more than 10 years of experience and active use of tools for urban data exploration. The interviews focused on (i)~perceived usefulness relative to current practice and (ii)~opportunities for community engagement toward a larger-scale user study.
+
+Both experts highlighted the flexibility of chat-based retrieval as a key advantage over interfaces constrained to fixed UI filters (\emph{e.g.}, \emph{``now you can exactly look for something and type it, instead of being limited by the filters that you have.''}). They also valued grounding narratives in video to focus attention, while noting that recognizing actions in crowded scenes remains methodologically challenging and could be a bottleneck.
+
+Suggested extensions included an anomaly gallery and curated query starters to guide exploration. Finally, both identified transportation engineers and practitioners in safety and microbehavioral studies as primary beneficiaries, and pointed to potential partners in academia and public agencies who could support broader adoption and evaluation.
+
+% TODO: Consider expanding the expert feedback section with more details
+% from the interviews, or adding a table summarizing expert responses.
+
+\section{Final Remarks}
+\label{sec:results_remarks}
+
+% TODO: Write a summary of the evaluation chapter, highlighting the main
+% findings from the case studies and expert feedback.

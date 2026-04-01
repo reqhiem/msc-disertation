@@ -1,0 +1,163 @@
+\documentclass[12pt,a4paper]{report}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english]{babel}
+\usepackage{setspace}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{graphicx}
+\usepackage[pdftex,bookmarks=true,bookmarksopen=false,bookmarksnumbered=true,colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{float}
+\usepackage{natbib}
+\usepackage{geometry}
+\geometry{left=3cm,right=2cm,top=3cm,bottom=2cm}
+
+\usepackage{xspace}
+\newcommand{\system}{\textsc{UrbanClipAtlas}\xspace}
+
+\newtheorem{theorem}{Theorem}[chapter]
+\newtheorem{corollary}{Corollary}[chapter]
+\newtheorem{lemma}{Lemma}[chapter]
+\newtheorem{defn}{Definition}[chapter]
+\newtheorem{proposition}{Proposition}[chapter]
+
+\onehalfspacing
+
+\begin{document}
+
+% ------------------------------------------------------------------
+% Title Page 1
+% ------------------------------------------------------------------
+\begin{titlepage}
+\begin{center}
+\textbf{\LARGE Funda\c{c}\~{a}o Getulio Vargas}\\
+\textbf{\LARGE School of Applied Mathematics}
+
+\par
+\vspace{170pt}
+\textbf{\Large Joel Cristian Perca Quispe}\\
+\vspace{32pt}
+\textbf{\Large \system: A Visual Analytics Framework for Event and Scene Retrieval in Urban Videos}\\
+\end{center}
+
+\par
+\vfill
+\begin{center}
+{\normalsize Rio de Janeiro}\\
+{\normalsize \the\year}
+\end{center}
+\end{titlepage}
+
+% ------------------------------------------------------------------
+% Title Page 2
+% ------------------------------------------------------------------
+\thispagestyle{empty}
+\newpage
+\begin{center}
+\textbf{\LARGE Joel Cristian Perca Quispe}
+
+\par
+\vspace{200pt}
+\textbf{\Large \system: A Visual Analytics Framework for Event and Scene Retrieval in Urban Videos}
+\end{center}
+
+\par
+\vspace{85pt}
+\hspace*{175pt}\parbox{7.6cm}{{\normalsize Master's Dissertation presented to the School of Applied Mathematics of Funda\c{c}\~{a}o Getulio Vargas as a partial requirement for the degree of Master in Applied Mathematics and Data Science.}}
+
+\par
+\vspace{1em}
+\hspace*{125pt}\parbox{10.0cm}{{\normalsize Concentration Area: Data Science}}
+
+\par
+\vspace{1em}
+\hspace*{125pt}\parbox{10.0cm}{{\normalsize Supervisor: Jorge Poco}}
+
+\par
+\vfill
+\begin{center}
+{\normalsize Rio de Janeiro}\\
+{\normalsize \the\year}
+\end{center}
+
+\thispagestyle{empty}
+
+% ------------------------------------------------------------------
+% Acknowledgements
+% ------------------------------------------------------------------
+\newpage
+\chapter*{Acknowledgements}
+\addcontentsline{toc}{chapter}{Acknowledgements}
+
+% TODO: Write acknowledgements.
+
+\thispagestyle{empty}
+
+% ------------------------------------------------------------------
+% Abstract (English)
+% ------------------------------------------------------------------
+\newpage
+\chapter*{Abstract}
+\addcontentsline{toc}{chapter}{Abstract}
+
+Extracting actionable insights from long-duration urban videos is often labor-intensive: analysts must manually sift through raw footage to pinpoint target events or uncover broader behavioral trends. In this work, we present \system, a visual analytics tool for exploring long urban videos recorded at street intersections. \system combines retrieval-augmented generation (RAG), taxonomy-aware entity extraction, and video grounding to support analysis. The system segments extended recordings into short clips, generates textual descriptions with a vision--language model, and indexes them for semantic retrieval. A knowledge graph maps entities and relations from LLM answers onto a domain-specific taxonomy of urban intersection events, and aligns them with detected objects and trajectories to support visual grounding and verification. \system supports scene retrieval via an augmented chat-based widget and improves scene interpretation by tightly aligning textual outputs with video evidence. This design strengthens the link between textual reasoning and visual evidence, reducing the effort required to validate model outputs and refine hypotheses. We demonstrate the usefulness of \system on the StreetAware dataset through two case studies exploring hazardous scenarios and crossing dynamics at street intersections. \system helps analysts to reason about safety- and mobility-related patterns across large urban video collections.
+
+\thispagestyle{empty}
+
+% ------------------------------------------------------------------
+% Resumo (Portuguese)
+% ------------------------------------------------------------------
+\newpage
+\chapter*{Resumo}
+\addcontentsline{toc}{chapter}{Resumo}
+
+% TODO: Write Portuguese abstract (resumo).
+
+\thispagestyle{empty}
+
+% ------------------------------------------------------------------
+% List of Figures
+% ------------------------------------------------------------------
+\newpage
+\listoffigures
+\thispagestyle{empty}
+
+% ------------------------------------------------------------------
+% Table of Contents
+% ------------------------------------------------------------------
+\newpage
+\tableofcontents
+\thispagestyle{empty}
+
+% ------------------------------------------------------------------
+% Chapters
+% ------------------------------------------------------------------
+\newpage
+\input{chapters/chapter1}
+
+\newpage
+\input{chapters/chapter2}
+
+\newpage
+\input{chapters/chapter3}
+
+\newpage
+\input{chapters/chapter4}
+
+\newpage
+\input{chapters/chapter5}
+
+\newpage
+\input{chapters/chapter6}
+
+\newpage
+\input{chapters/chapter7}
+
+% ------------------------------------------------------------------
+% Bibliography
+% ------------------------------------------------------------------
+\newpage
+\bibliographystyle{apalike}
+\bibliography{references}
+
+\end{document}

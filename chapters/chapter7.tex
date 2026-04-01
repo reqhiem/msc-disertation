@@ -1,0 +1,19 @@
+\chapter{Conclusion}
+\label{ch:conclusion}
+
+This dissertation presented \system, a visual analytics workflow that combines semantic retrieval, entity-centric reasoning, and grounded visual exploration for long-duration urban videos. By integrating lightweight video RAG with taxonomy-aware augmentation and synchronized visual overlays, the system supports traffic analysis tasks in which analysts must locate, explain, and validate complex intersection events. Our case studies demonstrate that this integrated approach helps surface relevant interactions more efficiently and strengthens the connection between narrative explanations and observable evidence.
+
+The main contributions of this work are:
+
+\begin{itemize}
+    \item A RAG-based video processing pipeline that segments long-duration recordings into clips, generates textual descriptions with a vision--language model, indexes these descriptions for semantic search, and performs prompt enrichment at query time to support interactive identification of salient video segments.
+
+    \item A taxonomy-aware entity alignment and visual grounding strategy that extracts entities from VLM responses, aligns them with detected visual objects, and organizes them according to a domain-specific taxonomy of urban intersection events, enabling consistent text--video grounding and higher-level reasoning.
+
+    \item An open-source visual analytics system, \system, that integrates these components into an augmented-narrative interface, bridging textual descriptions with their corresponding visual evidence and supporting human-in-the-loop verification of model outputs.
+
+    \item A qualitative evaluation through case studies on the StreetAware dataset and structured interviews with urban specialists, demonstrating the system's usefulness for safety-oriented analysis of intersection behavior.
+\end{itemize}
+
+% TODO: Add a closing paragraph reflecting on the broader impact of the work
+% and how the dissertation extends beyond the original paper.

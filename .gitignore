@@ -1,0 +1,16 @@
+# LaTeX intermediate files to ignore
+*.aux
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+*.synctex(busy)
+*.dpth
+*.md5
+*.auxlock
+
+assets/context

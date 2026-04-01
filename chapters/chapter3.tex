@@ -1,0 +1,59 @@
+\chapter{Theoretical Framework}
+\label{ch:theoretical_framework}
+
+This chapter presents the fundamental concepts and techniques that underpin \system. It covers the core building blocks of the system: vision--language models for generating textual descriptions from video, retrieval-augmented generation for query-driven access to video corpora, knowledge graphs and taxonomies for structuring extracted information, object detection and multi-object tracking for visual grounding, and semantic segmentation for extracting static layout context.
+
+\section{Vision--Language Models}
+\label{sec:vlm}
+
+% TODO: Describe vision--language models (VLMs).
+% Cover the evolution from image captioning to modern VLMs (e.g., GPT-4V, Gemini).
+% Explain how VLMs process visual inputs alongside text prompts.
+% Discuss their zero-shot capabilities and relevance for video description.
+% Mention the specific models used in UrbanClipAtlas (Gemini-2.5-pro for captioning).
+
+\section{Retrieval-Augmented Generation}
+\label{sec:rag}
+
+% TODO: Explain the RAG paradigm.
+% Cover: (1) the motivation for combining retrieval with generation,
+% (2) the typical RAG pipeline (indexing, retrieval, generation),
+% (3) embedding models and vector stores for semantic search,
+% (4) query enrichment strategies.
+% Mention the specific components used: gemini-embedding-001 for indexing,
+% gpt-4o for narrative generation.
+
+\section{Knowledge Graphs and Taxonomies}
+\label{sec:kg_taxonomy}
+
+% TODO: Introduce knowledge graphs as structured representations.
+% Define: nodes, edges, entity types, relation types.
+% Explain the role of taxonomies in constraining entity extraction.
+% Describe how a domain-specific taxonomy (Shirazi and Morris, 2017)
+% organizes intersection concepts into categories:
+% Agents, Motion Descriptors, Individual Behaviors, Safety Situations, Environment Entities.
+
+\section{Object Detection and Multi-Object Tracking}
+\label{sec:detection_tracking_theory}
+
+% TODO: Explain object detection fundamentals.
+% Cover open-vocabulary detection (YOLO-World) and why it is preferred
+% over closed-vocabulary detectors for urban scenes.
+% Explain multi-object tracking: linking detections across frames,
+% maintaining persistent identifiers, handling occlusion.
+% Describe how detection + tracking enables entity grounding.
+
+\section{Semantic Segmentation}
+\label{sec:segmentation}
+
+% TODO: Explain semantic segmentation for scene understanding.
+% Cover Mask2Former and its universal image segmentation approach.
+% Describe how static layout masks are extracted from intersection videos
+% to identify crosswalks, sidewalks, lanes, traffic signals, etc.
+% Explain the role of these masks as spatial reference layers.
+
+\section{Final Remarks}
+\label{sec:tf_remarks}
+
+% TODO: Summarize how these techniques are combined in UrbanClipAtlas.
+% Briefly preview Chapter 4 (Methodology) where the integration is detailed.
