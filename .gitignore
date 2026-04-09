@@ -14,3 +14,4 @@
 *.auxlock
 
 assets/context
+build/
