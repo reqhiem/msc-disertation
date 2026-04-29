@@ -6,14 +6,14 @@ We qualitatively evaluate \system using the StreetAware dataset and two case stu
 \section{Dataset: StreetAware}
 \label{sec:dataset}
 
-We use the StreetAware dataset~\citep{PRB23}, which contains high-resolution, synchronized, multimodal street-level videos. These videos were captured at busy urban intersections, with privacy preserved through the removal of audio and the automated blurring of all vehicle license plates and human faces. StreetAware focuses on high-activity crossings in Brooklyn, New York, and includes approximately 8 hours of recordings from three distinct intersections.
+We use the StreetAware dataset~\citep{piadyk2023streetaware}, which contains high-resolution, synchronized, multimodal street-level videos. These videos were captured at busy urban intersections, with privacy preserved through the removal of audio and the automated blurring of all vehicle license plates and human faces. StreetAware focuses on high-activity crossings in Brooklyn, New York, and includes approximately 8 hours of recordings from three distinct intersections.
 
 Unlike traditional automotive datasets captured from a moving ego-vehicle (\emph{e.g.}, KITTI, Cityscapes), StreetAware employs static, multi-angle cameras mounted at intersection corners. This setup provides a stable and wide view of pedestrian--vehicle interactions and the surrounding built environment. It is therefore well-suited for analyzing behaviors such as yielding, jaywalking, and near-miss incidents.
 
 \section{Case Study 1: Conflicts Between Cyclists and Cars}
 \label{sec:case_study_1}
 
-In our taxonomy (Fig.~\ref{fig:taxonomy}), a \emph{Conflict} is a Safety Situation involving two or more dynamic entities whose trajectories bring them into spatial and temporal proximity, creating a risk of collision without an actual crash~\citep{SM17}. This case study examines how \system helps identify and analyze such conflicts between cyclists and vehicles.
+In our taxonomy (Fig.~\ref{fig:taxonomy}), a \emph{Conflict} is a Safety Situation involving two or more dynamic entities whose trajectories bring them into spatial and temporal proximity, creating a risk of collision without an actual crash~\citep{shirazi2017intersection}. This case study examines how \system helps identify and analyze such conflicts between cyclists and vehicles.
 
 The analyst issues the query: \emph{``Are there any significant conflict events involving cyclists and cars (SUV)?''} The Video RAG component retrieves a set of relevant clips and generates a narrative answer, which appears in the Chat Panel (Fig.~\ref{fig:interface}A). The answer highlights three key entities: \emph{dark SUV}, \emph{man on a bike}, and \emph{crosswalk}, and describes their interactions. The knowledge-graph tooltips expose the main relations:
 
@@ -29,8 +29,7 @@ The Video Player with tracking overlays (Fig.~\ref{fig:interface}B) provides the
 
 \begin{figure}[H]
 \centering
-\fbox{\parbox{0.85\textwidth}{\vspace{4cm}\centering [Figure placeholder: 3D trajectory chart for Case Study 1]\\
-Green trajectory: man on a bike | Purple trajectory: dark SUV}}
+\includegraphics[width=0.85\textwidth]{05-support-case1.png}
 \caption{Trajectories in Case Study 1. The supporting 3D trajectory chart shows the motion of the man on a bike (green) and the dark SUV (purple) over time. Insets (a)--(c) display key frames: (a)~the onset of the conflict as both approach the crosswalk; (b)~the cyclist leaving the crosswalk while the SUV passes; (c)~the cyclist resuming their trajectory after the near miss.}
 \label{fig:trajectories_cs1}
 \end{figure}
@@ -46,8 +45,7 @@ A key advantage of a chat-based interface is that analysts can iteratively refin
 
 \begin{figure}[H]
 \centering
-\fbox{\parbox{0.85\textwidth}{\vspace{5cm}\centering [Figure placeholder: Follow-up querying for risk-oriented analysis]\\
-(A) Initial Question + Video Player | (B) Follow-up Question + Updated Narrative}}
+\includegraphics[width=\textwidth]{05-follow-up-case2.png}
 \caption{Follow-up querying for risk-oriented analysis. (A)~Initial prompt asking for large vehicles blocking the intersection: the Chat Panel and Video Player highlight a coach bus executing a slow but compliant turning maneuver. (B)~Follow-up prompt explicitly focuses on safety risks associated with that scene: the updated narrative and entity tooltips reveal that a different bus enables an illegal crossing by pedestrians on bicycles.}
 \label{fig:case_study_2}
 \end{figure}
@@ -69,11 +67,9 @@ Both experts highlighted the flexibility of chat-based retrieval as a key advant
 
 Suggested extensions included an anomaly gallery and curated query starters to guide exploration. Finally, both identified transportation engineers and practitioners in safety and microbehavioral studies as primary beneficiaries, and pointed to potential partners in academia and public agencies who could support broader adoption and evaluation.
 
-% TODO: Consider expanding the expert feedback section with more details
-% from the interviews, or adding a table summarizing expert responses.
-
 \section{Final Remarks}
 \label{sec:results_remarks}
 
-% TODO: Write a summary of the evaluation chapter, highlighting the main
-% findings from the case studies and expert feedback.
+The evaluation presented in this chapter demonstrates \system's ability to support the core analytical workflow it was designed for: retrieving relevant events from long-duration urban videos, explaining them through structured narratives, and grounding those explanations in visual evidence. Case Study~1 showed that the system can retrieve and characterize conflict events matching an analyst's query, with the knowledge graph clarifying causal relationships and the trajectory visualization exposing the spatial dynamics of the near miss. Case Study~2 illustrated the value of iterative, follow-up querying: by refining an initial broad request into a risk-focused question, the analyst uncovered a subtle safety pattern---an illegal crossing enabled by bus occlusion---that would have been difficult to find through manual video inspection alone.
+
+Expert feedback reinforced two key strengths: the flexibility of chat-based retrieval compared to fixed-filter interfaces, and the importance of grounding model-generated narratives in video to focus analyst attention. At the same time, experts noted that recognizing actions in crowded scenes remains challenging, pointing to opportunities for improved grounding and uncertainty communication. Suggested extensions, such as anomaly galleries and curated query starters, align with the future directions discussed in Chapter~\ref{ch:discussion}.

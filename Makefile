@@ -24,9 +24,7 @@ build:
 build-full:
 	@mkdir -p $(BUILD_DIR)
 	$(LATEXCMD) $(LATEXFLAGS) -output-directory=$(BUILD_DIR) $(SRC_DIR)/$(TEX_FILE)
-	@if grep -q "\\\\cite\|\\\\ref\|\\\\label" $(SRC_DIR)/$(TEX_FILE); then \
-		cd $(BUILD_DIR) && bibtex $(basename $(TEX_FILE)); \
-	fi
+	cd $(BUILD_DIR) && BIBINPUTS=..: bibtex $(basename $(TEX_FILE))
 	$(LATEXCMD) $(LATEXFLAGS) -output-directory=$(BUILD_DIR) $(SRC_DIR)/$(TEX_FILE)
 	$(LATEXCMD) $(LATEXFLAGS) -output-directory=$(BUILD_DIR) $(SRC_DIR)/$(TEX_FILE)
 	@cp $(BUILD_DIR)/$(PDF_OUTPUT) .

@@ -14,8 +14,6 @@ However, entity extraction remains vulnerable: if the LLM diverges from the taxo
 
 \paragraph{Bridging narratives and grounded evidence.} Although VLMs and LLMs can generate fine-grained descriptions (\emph{e.g.}, \emph{``a pedestrian pushing a stroller''}), open-vocabulary detectors such as YOLO-World typically operate at broader categorical levels and may fail to reliably ground these attributes. Across our experiments, we observed three common failure modes: (1)~\emph{grounding misses}, where described entities are not localized or tracked; (2)~\emph{entity misalignment}, where behaviors are attributed to incorrect visual instances; and (3)~\emph{semantic over-interpretation}, where the LLM labels ambiguous interactions as conflicts or safety threats. Currently, entities that cannot be localized remain as ungrounded nodes in the knowledge graph, which may bias interpretation if not clearly surfaced. Exposing such uncertainties and low-confidence entities is therefore important to maintain transparency and support analyst validation.
 
-% TODO: Add examples of failure modes if available (refer to paper Appendix B).
-
 \section{Ethical Considerations}
 \label{sec:ethical}
 
@@ -38,6 +36,3 @@ Acknowledging the fine line between surveillance-driven technology and systems d
 \end{itemize}
 
 We also plan to strengthen privacy protection and misuse prevention through more robust query filtering, anonymization pipelines, and audit mechanisms.
-
-% TODO: Consider adding more future work directions specific to the
-% dissertation expansion (e.g., quantitative evaluation, user study plans).

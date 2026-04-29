@@ -6,6 +6,7 @@
 \usepackage{setspace}
 \usepackage{amsmath,amssymb,amsfonts}
 \usepackage{graphicx}
+\graphicspath{{assets/images/}}
 \usepackage[pdftex,bookmarks=true,bookmarksopen=false,bookmarksnumbered=true,colorlinks=true,linkcolor=black,citecolor=blue,urlcolor=blue]{hyperref}
 \usepackage{float}
 \usepackage{natbib}
@@ -89,8 +90,6 @@
 \chapter*{Acknowledgements}
 \addcontentsline{toc}{chapter}{Acknowledgements}
 
-% TODO: Write acknowledgements.
-
 \thispagestyle{empty}
 
 % ------------------------------------------------------------------
@@ -100,7 +99,7 @@
 \chapter*{Abstract}
 \addcontentsline{toc}{chapter}{Abstract}
 
-Extracting actionable insights from long-duration urban videos is often labor-intensive: analysts must manually sift through raw footage to pinpoint target events or uncover broader behavioral trends. In this work, we present \system, a visual analytics tool for exploring long urban videos recorded at street intersections. \system combines retrieval-augmented generation (RAG), taxonomy-aware entity extraction, and video grounding to support analysis. The system segments extended recordings into short clips, generates textual descriptions with a vision--language model, and indexes them for semantic retrieval. A knowledge graph maps entities and relations from LLM answers onto a domain-specific taxonomy of urban intersection events, and aligns them with detected objects and trajectories to support visual grounding and verification. \system supports scene retrieval via an augmented chat-based widget and improves scene interpretation by tightly aligning textual outputs with video evidence. This design strengthens the link between textual reasoning and visual evidence, reducing the effort required to validate model outputs and refine hypotheses. We demonstrate the usefulness of \system on the StreetAware dataset through two case studies exploring hazardous scenarios and crossing dynamics at street intersections. \system helps analysts to reason about safety- and mobility-related patterns across large urban video collections.
+This dissertation studies visual analytics for long urban video understanding, the problem of helping analysts retrieve, interpret, and validate events of interest in many hours of street-level footage. Extracting actionable insights from such recordings is often labor-intensive: analysts must manually sift through raw footage to pinpoint target events or uncover broader behavioral trends. As a concrete contribution toward this broader goal, we present \system, a visual analytics framework for exploring long urban videos recorded at street intersections. \system combines retrieval-augmented generation (RAG), taxonomy-aware entity extraction, and video grounding to support analysis. The system segments extended recordings into short clips, generates textual descriptions with a vision--language model, and indexes them for semantic retrieval. A knowledge graph maps entities and relations from LLM answers onto a domain-specific taxonomy of urban intersection events, and aligns them with detected objects and trajectories to support visual grounding and verification. \system supports scene retrieval via an augmented chat-based widget and improves scene interpretation by tightly aligning textual outputs with video evidence. This design strengthens the link between textual reasoning and visual evidence, reducing the effort required to validate model outputs and refine hypotheses. We demonstrate the usefulness of \system on the StreetAware dataset through two case studies exploring hazardous scenarios and crossing dynamics at street intersections. \system helps analysts to reason about safety- and mobility-related patterns across large urban video collections.
 
 \thispagestyle{empty}
 
@@ -110,8 +109,6 @@ Extracting actionable insights from long-duration urban videos is often labor-in
 \newpage
 \chapter*{Resumo}
 \addcontentsline{toc}{chapter}{Resumo}
-
-% TODO: Write Portuguese abstract (resumo).
 
 \thispagestyle{empty}
 
