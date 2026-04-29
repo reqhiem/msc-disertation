@@ -1,7 +1,7 @@
-\chapter{Methodology}
+\chapter{\system}
 \label{ch:methodology}
 
-This chapter presents the methodology behind \system. It begins with an overview of the system's design goals, analytical tasks, and three-stage workflow. Subsequent sections detail each stage: preprocessing raw videos into semantic representations, augmented narrative generation with entity alignment, and the interactive visual analytics interface.
+This chapter presents \system, the visual analytics framework proposed in this dissertation. It begins with an overview of the system's design goals, analytical tasks, and three-stage workflow. Subsequent sections detail each stage: preprocessing raw videos into semantic representations, augmented narrative generation with entity alignment, and the interactive visual analytics interface.
 
 \section{System Overview}
 \label{sec:system_overview}
@@ -50,7 +50,7 @@ Finally, the \emph{Visualization and Interaction} stage~(C) presents these resul
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{01-workflow.png}
-\caption{\system main workflow. (A)~Preprocessing: long videos are segmented into clips, described by a VLM, indexed in a vector store, and accompanied by static layout masks. (B)~Augmented Narrative Generation: the system enriches the user's question, retrieves relevant clips, and composes narrative answers using the precomputed embeddings, knowledge graph, and masks. (C)~Visualization: the interface receives user queries, integrates outputs from all components, and supports interactive exploration and validation of retrieved content.}
+\caption[\system main workflow.]{\system main workflow. (A)~Preprocessing: long videos are segmented into clips, described by a VLM, indexed in a vector store, and accompanied by static layout masks. (B)~Augmented Narrative Generation: the system enriches the user's question, retrieves relevant clips, and composes narrative answers using the precomputed embeddings, knowledge graph, and masks. (C)~Visualization: the interface receives user queries, integrates outputs from all components, and supports interactive exploration and validation of retrieved content. Source: own elaboration.}
 \label{fig:workflow}
 \end{figure}
 
@@ -123,7 +123,7 @@ Raw answers can be long and difficult to interpret. To help analysts understand 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.75\textwidth]{02-entity-alignment.png}
-\caption{Taxonomy-guided entity alignment. The Knowledge Graph Construction module uses the generated answer and the fixed taxonomy to build a structured graph $\mathcal{G}^*$ of entities and relations. The Entity Grounding Engine then combines $\mathcal{G}^*$, the retrieved clip, and the precomputed masks to localize dynamic entities with detections and tracks and to select relevant static environment masks for visualization.}
+\caption[Taxonomy-guided entity alignment.]{Taxonomy-guided entity alignment. The Knowledge Graph Construction module uses the generated answer and the fixed taxonomy to build a structured graph $\mathcal{G}^*$ of entities and relations. The Entity Grounding Engine then combines $\mathcal{G}^*$, the retrieved clip, and the precomputed masks to localize dynamic entities with detections and tracks and to select relevant static environment masks for visualization. Source: own elaboration.}
 \label{fig:taxonomy_alignment}
 \end{figure}
 
@@ -132,7 +132,7 @@ Raw answers can be long and difficult to interpret. To help analysts understand 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{03-taxonomy.png}
-\caption{Hierarchical taxonomy for knowledge-graph construction. The taxonomy organizes urban-traffic concepts into five top-level categories---Agents, Motion Descriptors, Individual Behaviors, Safety Situations, and Environment Entities---providing a consistent semantic basis for entity extraction, event classification, and grounding across all components of \system.}
+\caption[Hierarchical taxonomy for knowledge-graph construction.]{Hierarchical taxonomy for knowledge-graph construction. The taxonomy organizes urban-traffic concepts into five top-level categories---Agents, Motion Descriptors, Individual Behaviors, Safety Situations, and Environment Entities---providing a consistent semantic basis for entity extraction, event classification, and grounding across all components of \system. Source: own elaboration.}
 \label{fig:taxonomy}
 \end{figure}
 
@@ -149,7 +149,7 @@ For \emph{static environment entities} (\emph{e.g.}, crosswalks, signals, lane m
 Together, the knowledge graph and grounding engine connect textual explanations to concrete visual evidence, enabling the interface to highlight entities in both the narrative and the video and to support entity-centric exploration of complex intersection scenes.
 
 
-\section{The \system System}
+\section{Interface}
 \label{sec:system}
 
 The \system interface (Fig.~\ref{fig:interface}) is designed as an interactive visual analytics environment centered on an augmented conversational experience. It supports the exploration, retrieval, and validation of specific events in long-duration urban videos by tightly coupling narrative answers, entity-level structures, and video evidence. The interface is organized into three coordinated components: the Chat Panel, the Video Player with tracking overlays, and the Related Clips Timeline.
@@ -157,7 +157,7 @@ The \system interface (Fig.~\ref{fig:interface}) is designed as an interactive v
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{04-interface.png}
-\caption{\system interface. (A)~The Chat Panel displays the user's query, the RAG-generated narrative answer, and entity-level tooltips linked to the knowledge graph. (B)~The Video Player with tracking overlays shows the current frame with dynamic entities and static layout elements highlighted. (C)~The Related Clips Timeline synthesizes retrieval results across the video corpus, employing an opacity scale to indicate the semantic relevance of individual clips to the query.}
+\caption[\system interface.]{\system interface. (A)~The Chat Panel displays the user's query, the RAG-generated narrative answer, and entity-level tooltips linked to the knowledge graph. (B)~The Video Player with tracking overlays shows the current frame with dynamic entities and static layout elements highlighted. (C)~The Related Clips Timeline synthesizes retrieval results across the video corpus, employing an opacity scale to indicate the semantic relevance of individual clips to the query. Source: own elaboration.}
 \label{fig:interface}
 \end{figure}
 

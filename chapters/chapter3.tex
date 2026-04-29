@@ -1,12 +1,12 @@
-\chapter{Theoretical Framework}
+\chapter{Background}
 \label{ch:theoretical_framework}
 
-This chapter presents the fundamental concepts and techniques that underpin \system. It covers the core building blocks of the system: vision--language models for generating textual descriptions from video, retrieval-augmented generation for query-driven access to video corpora, knowledge graphs and taxonomies for structuring extracted information, object detection and multi-object tracking for visual grounding, and semantic segmentation for extracting static layout context. For each topic, we introduce formal definitions, key architectural ideas, and the specific role each technique plays in the proposed framework.
+This chapter presents the fundamental concepts and techniques that underpin a visual analytics workflow for long-duration urban video understanding. It covers five core building blocks: vision--language models for generating textual descriptions from video, retrieval-augmented generation for query-driven access to video corpora, knowledge graphs and taxonomies for structuring extracted information, object detection and multi-object tracking for visual grounding, and semantic segmentation for extracting static layout context. For each topic, we introduce formal definitions, key architectural ideas, and the specific role the technique plays in pipelines that link textual reasoning to video evidence.
 
 \section{Vision--Language Models}
 \label{sec:vlm}
 
-Vision--language models (VLMs) are neural architectures that jointly process visual and textual inputs, enabling tasks such as image captioning, visual question answering, and video description. Their ability to reason about visual content through natural language makes them a central component of \system, where they convert raw video clips into textual descriptions suitable for indexing and retrieval.
+Vision--language models (VLMs) are neural architectures that jointly process visual and textual inputs, enabling tasks such as image captioning, visual question answering, and video description. Their ability to reason about visual content through natural language makes them a central component of long-video understanding pipelines, where they convert raw video clips into textual descriptions suitable for indexing and retrieval.
 
 \subsection{From Image Captioning to Modern VLMs}
 
@@ -29,7 +29,7 @@ Two paradigms have driven the development of modern VLMs: contrastive learning a
 \begin{equation}
     \text{sim}(f_{\text{img}}(I),\; f_{\text{txt}}(T))
 \end{equation}
-for positive pairs and minimizes it for negative pairs within a batch, where $f_{\text{img}}$ and $f_{\text{txt}}$ are the respective encoders. CLIP's key contribution is \emph{zero-shot transfer}: by encoding arbitrary text descriptions, the model can classify or retrieve images for categories never seen during training. This contrastive alignment principle underpins the open-vocabulary detection models used in \system for visual grounding (Sec.~\ref{sec:detection_tracking_theory}).
+for positive pairs and minimizes it for negative pairs within a batch, where $f_{\text{img}}$ and $f_{\text{txt}}$ are the respective encoders. CLIP's key contribution is \emph{zero-shot transfer}: by encoding arbitrary text descriptions, the model can classify or retrieve images for categories never seen during training. This contrastive alignment principle underpins the open-vocabulary detection models used for visual grounding in long-video understanding pipelines (Sec.~\ref{sec:detection_tracking_theory}).
 
 \paragraph{Generative VLMs.} Large-scale generative VLMs extend the contrastive paradigm by coupling visual encoders with autoregressive language decoders. Models such as GPT-4V~\citep{openai2023gpt4}, Gemini~\citep{gemini2024gemini}, and LLaVA~\citep{liu2024llava} accept interleaved sequences of image (or video) tokens and text tokens, and generate free-form textual responses. These models are typically built from three components:
 \begin{enumerate}
@@ -40,15 +40,15 @@ for positive pairs and minimizes it for negative pairs within a batch, where $f_
 
 For video inputs, the visual encoder processes sampled frames independently or with temporal attention, producing a token sequence that captures both spatial appearance and temporal dynamics. The resulting models exhibit strong zero-shot capabilities: they can describe scenes, answer questions about visual content, and reason about spatial relationships and actions without task-specific fine-tuning.
 
-\subsection{Role in \system}
+\subsection{Application to Long-Duration Urban Video}
 
-In \system, we use a generative VLM---specifically, Gemini~\citep{gemini2024gemini}---to process each segmented video clip and produce a textual description of its visual content. The VLM receives a clip together with a prompt template emphasizing traffic entities, behaviors, and safety-critical situations. Because the model operates in a zero-shot manner, it can describe a wide variety of intersection events without requiring labeled training data specific to the domain. The resulting descriptions are then embedded and indexed for semantic retrieval (Sec.~\ref{sec:rag}).
+In a long-duration urban video pipeline, a generative VLM processes each segmented clip together with a prompt template emphasizing traffic entities, behaviors, and safety-critical situations, and produces a textual description of its visual content. Because the model operates in a zero-shot manner, it can describe a wide variety of intersection events without requiring labeled training data specific to the domain. The resulting descriptions are then embedded and indexed for semantic retrieval (Sec.~\ref{sec:rag}).
 
 
 \section{Retrieval-Augmented Generation}
 \label{sec:rag}
 
-Retrieval-augmented generation (RAG) is a paradigm that enhances the capabilities of large language models by incorporating relevant information retrieved from an external knowledge source at inference time. Rather than relying solely on the parameters learned during training, a RAG system retrieves context-specific documents and conditions the language model's output on this retrieved evidence. This section introduces the motivation, formal pipeline, and key components of RAG, as used in \system.
+Retrieval-augmented generation (RAG) is a paradigm that enhances the capabilities of large language models by incorporating relevant information retrieved from an external knowledge source at inference time. Rather than relying solely on the parameters learned during training, a RAG system retrieves context-specific documents and conditions the language model's output on this retrieved evidence. This section introduces the motivation, formal pipeline, and key components of RAG as used in long-video understanding.
 
 \subsection{Motivation}
 
@@ -67,7 +67,7 @@ A standard RAG system operates in three stages: indexing, retrieval, and generat
 \begin{equation}
     \mathbf{e}_i = \text{E}(D_i), \quad \mathbf{e}_i \in \mathbb{R}^d,
 \end{equation}
-where $\text{E}$ is an embedding model and $d$ is the dimensionality of the embedding space. These vectors are stored in a \emph{vector database} that supports efficient approximate nearest-neighbor (ANN) search. In \system, the documents are textual descriptions of video clips generated by a VLM during preprocessing (Sec.~\ref{subsec:clip_indexing}).
+where $\text{E}$ is an embedding model and $d$ is the dimensionality of the embedding space. These vectors are stored in a \emph{vector database} that supports efficient approximate nearest-neighbor (ANN) search. For long-duration urban video, the documents are textual descriptions of video clips generated by a VLM during preprocessing (Sec.~\ref{subsec:clip_indexing}).
 
 \paragraph{Retrieval.} Given a user query $Q$, the system encodes it into the same embedding space:
 \begin{equation}
@@ -87,13 +87,13 @@ The generation step produces a coherent narrative that integrates evidence from 
 
 \subsection{Query Enrichment}
 
-A common challenge in RAG systems is the \emph{vocabulary mismatch} between user queries and indexed documents: users may phrase questions informally or use terms that differ from those in the corpus. Query enrichment (also called query expansion) addresses this by augmenting the original query with additional terms, paraphrases, or domain-specific terminology before retrieval. In \system, a language model expands the user's question with traffic-specific vocabulary drawn from the intersection taxonomy (Sec.~\ref{sec:kg_taxonomy}), improving both recall and the semantic alignment between queries and indexed clip descriptions.
+A common challenge in RAG systems is the \emph{vocabulary mismatch} between user queries and indexed documents: users may phrase questions informally or use terms that differ from those in the corpus. Query enrichment (also called query expansion) addresses this by augmenting the original query with additional terms, paraphrases, or domain-specific terminology before retrieval. For urban-video analysis, a language model can expand the user's question with traffic-specific vocabulary drawn from a domain taxonomy (Sec.~\ref{sec:kg_taxonomy}), improving both recall and the semantic alignment between queries and indexed clip descriptions.
 
 \subsection{Embedding Models and Vector Stores}
 
 The effectiveness of embedding-based retrieval depends critically on the quality of the embedding model and the efficiency of the vector store.
 
-\paragraph{Embedding models.} Modern text embedding models are trained on large-scale corpora to produce dense representations that capture semantic similarity. Models such as Sentence-BERT~\citep{reimers2019sbert} and instruction-tuned embeddings learn to place semantically similar texts close together in the vector space, regardless of surface-level lexical differences. In \system, we use a dedicated embedding model to encode both clip descriptions and user queries into a shared semantic space.
+\paragraph{Embedding models.} Modern text embedding models are trained on large-scale corpora to produce dense representations that capture semantic similarity. Models such as Sentence-BERT~\citep{reimers2019sbert} and instruction-tuned embeddings learn to place semantically similar texts close together in the vector space, regardless of surface-level lexical differences. A dedicated embedding model can be used to encode both clip descriptions and user queries into a shared semantic space.
 
 \paragraph{Vector stores.} Vector databases provide infrastructure for storing high-dimensional embeddings and performing efficient similarity search. They typically implement approximate nearest-neighbor algorithms (\emph{e.g.}, HNSW, IVF) that trade a small amount of accuracy for substantial speedups over brute-force search, enabling retrieval latencies suitable for interactive use.
 
@@ -101,7 +101,7 @@ The effectiveness of embedding-based retrieval depends critically on the quality
 \section{Knowledge Graphs and Taxonomies}
 \label{sec:kg_taxonomy}
 
-Knowledge graphs provide a structured representation of entities and their relationships, enabling reasoning about complex domains beyond what unstructured text alone can support. In \system, a knowledge graph organizes the entities and events mentioned in model-generated narratives, and a domain-specific taxonomy constrains the extraction process to ensure consistency and relevance.
+Knowledge graphs provide a structured representation of entities and their relationships, enabling reasoning about complex domains beyond what unstructured text alone can support. In a visual analytics workflow for urban video, a knowledge graph organizes the entities and events mentioned in model-generated narratives, and a domain-specific taxonomy constrains the extraction process to ensure consistency and relevance.
 
 \subsection{Knowledge Graph Fundamentals}
 
@@ -119,7 +119,7 @@ Constructing a knowledge graph from free-form text requires two key steps: entit
 
 \paragraph{Entity extraction} identifies mentions of relevant entities in the text and classifies them according to predefined types. In NLP, this task is known as Named Entity Recognition (NER), though in our context the entities are domain-specific (\emph{e.g.}, vehicles, pedestrians, traffic signals) rather than traditional named entities (\emph{e.g.}, person names, organizations). Modern LLM-based extractors can perform this task in a zero-shot or few-shot manner by prompting the model with the desired entity types and relation schemas.
 
-\paragraph{Canonicalization} (also called entity resolution or coreference resolution) merges multiple mentions that refer to the same real-world entity. For example, ``a red car'' and ``the vehicle'' in the same scene description may refer to the same actor. This step is critical for producing a clean, deduplicated graph $\mathcal{G}^*$ with enriched node attributes. In \system, canonicalization combines lexical overlap heuristics with LLM-based coreference scoring.
+\paragraph{Canonicalization} (also called entity resolution or coreference resolution) merges multiple mentions that refer to the same real-world entity. For example, ``a red car'' and ``the vehicle'' in the same scene description may refer to the same actor. This step is critical for producing a clean, deduplicated graph $\mathcal{G}^*$ with enriched node attributes. In practice, canonicalization can combine lexical overlap heuristics with LLM-based coreference scoring.
 
 \subsection{The Role of Taxonomies}
 
@@ -131,28 +131,46 @@ A \emph{taxonomy} is a hierarchical classification system that organizes concept
 \end{itemize}
 
 \subsection{Taxonomy of Intersection Events}
+\label{subsec:taxonomy_intersection}
 
-\system employs a domain-specific taxonomy of urban intersection events inspired by the comprehensive survey of \citet{shirazi2017intersection}, who categorize intersection monitoring and behavior analysis into structured conceptual groups. We adapt their framework into five top-level categories:
+A natural reference point for a domain-specific taxonomy of urban intersection events is the comprehensive survey of \citet{shirazi2017intersection}. Their survey reviews more than a decade of intersection-monitoring and safety-analysis research and organizes the field along three principal axes: the \emph{road users} involved (vehicles, pedestrians, cyclists, and mixed interactions), the \emph{analysis task} performed (monitoring---counting, classification, and tracking; behavior analysis---turning movements, gap acceptance, jaywalking; and safety analysis---conflicts, near-misses, and crashes), and the \emph{methods} used to extract these signals from sensors, with a strong emphasis on video-based pipelines. Two themes pervade the survey and motivate the taxonomy adopted in this work. First, \emph{intersections are best characterized as interactions among heterogeneous agents in a structured environment}, so any useful representation must distinguish road-user types, their motion, the infrastructure that constrains them, and the relations among them. Second, \emph{safety events form a continuum} rather than a binary safe/unsafe label: most analyses rely on \emph{surrogate safety measures} (SSMs) that quantify the severity of an interaction before a crash actually occurs. The taxonomy used in this dissertation adapts these themes into five top-level categories that together span what an analyst must extract from a long urban video.
 
 \begin{description}
-    \item[Agents] represent the dynamic participants in the scene: motorized vehicles (cars, buses, trucks), non-motorized vehicles (bicycles, scooters), and pedestrians (individuals, groups, vulnerable users such as wheelchair users or those with strollers).
+    \item[Agents] represent the dynamic participants in the scene. Following the road-user breakdown of \citet{shirazi2017intersection}, this category distinguishes (i)~\emph{motorized vehicles} (passenger cars, taxis, SUVs, vans, buses, coaches, trucks, motorcycles, emergency vehicles), (ii)~\emph{non-motorized vehicles} (bicycles, e-bikes, scooters, skateboards), and (iii)~\emph{pedestrians}, with explicit subtypes for vulnerable users (children, elderly, wheelchair users, people pushing strollers, individuals with mobility aids) and for group structures (single pedestrian, pedestrian group, cluster waiting at a crosswalk). Vulnerable-user subtypes matter because the survey identifies them as the population most often involved in serious-injury and fatal events at intersections, and their behavior at crossings (slower walking speed, irregular trajectories, stroller occlusion) deviates systematically from generic pedestrian models.
 
-    \item[Motion Descriptors] characterize how agents move through the intersection, including speed (accelerating, decelerating, stopped), direction (turning left/right, going straight, U-turn), and trajectory patterns (lane changing, weaving).
+    \item[Motion Descriptors] characterize how an agent moves through the intersection, independently of any other agent. Three subgroups follow the survey's behavior-analysis dimensions:
+    \begin{itemize}
+        \item \emph{Speed regime}: accelerating, decelerating, cruising, stopped. Sudden deceleration is itself a safety-relevant signal because it is a primary indicator of an evasive maneuver.
+        \item \emph{Heading and turning movement}: going straight, left turn, right turn, U-turn, lane change, merge. Turning movements are the standard granularity at which traffic engineers analyze intersection performance and are reported as turning-movement counts in many transportation studies surveyed by \citet{shirazi2017intersection}.
+        \item \emph{Trajectory patterns}: lane keeping, weaving across lanes, swerving, stopping past the stop line, encroaching into the crosswalk, dwelling in the intersection box. These patterns express how an agent's path relates to the lane and crosswalk geometry, and are typically obtained from multi-object tracking output.
+    \end{itemize}
 
-    \item[Individual Behaviors] capture specific actions performed by a single agent, such as yielding, jaywalking, running a red light, or making an illegal turn. These behaviors are often the focus of safety analysis.
+    \item[Individual Behaviors] capture intentional or rule-relevant actions performed by a single agent, generally evaluated against the legal or normative expectation at the intersection. Examples include yielding to a pedestrian, accepting or rejecting a gap, jaywalking outside the crosswalk, crossing against a red signal, running a red light, illegal left or right turn, illegal U-turn, blocking the box, double parking, sudden braking, and distracted-pedestrian behavior (\emph{e.g.}, looking at a phone while crossing). \citet{shirazi2017intersection} treat these single-agent behaviors as the primary input to behavior-analysis studies and as the precursor signals from which downstream conflict and accident analyses are built.
 
-    \item[Safety Situations] describe interaction patterns involving two or more entities, organized by severity: \emph{encounters} (proximity without risk), \emph{conflicts} (evasive action required but no collision), and \emph{crashes} (actual collisions). This hierarchy follows the traffic-conflict continuum widely used in transportation safety research.
+    \item[Safety Situations] describe interaction patterns involving two or more agents, organized along the \emph{traffic-conflict continuum} that underlies transportation-safety research and is reviewed in depth by \citet{shirazi2017intersection}:
+    \begin{itemize}
+        \item \emph{Encounter}: two or more agents occupy spatially or temporally adjacent regions of the intersection without one constraining the other (\emph{e.g.}, a pedestrian crossing while a car is far away). Encounters are the baseline rate against which conflicts are normalized.
+        \item \emph{Conflict}: trajectories converge on a shared point in space and time so that, absent corrective action, a collision would result. Conflicts are typically characterized by \emph{surrogate safety measures} reviewed in the survey:
+        \begin{itemize}
+            \item \emph{Time-to-Collision} (TTC): the time remaining for two converging agents to collide if both maintain their current speed and heading.
+            \item \emph{Post-Encroachment Time} (PET): the time gap between the moment the first agent leaves a shared conflict point and the moment the second arrives. PET is widely used for crossing or angled conflicts where one agent has already passed the conflict point.
+            \item \emph{Gap acceptance and critical gap}: whether a crossing pedestrian or merging vehicle accepted the temporal gap offered by an oncoming stream, and whether that gap was below the critical-gap threshold for the geometry.
+        \end{itemize}
+        Conflict severity is graded from \emph{slight} (small evasive action) to \emph{serious} (hard braking, abrupt swerve, near-miss).
+        \item \emph{Crash}: actual physical contact between agents, the rarest and most consequential outcome, but the one that most surveillance pipelines are ultimately calibrated against.
+    \end{itemize}
+    Beyond pairwise interactions, the survey also considers \emph{multi-agent} situations such as queues forming at a stop bar, pedestrian platoons crossing in a group, or a vehicle blocking a sight-line that creates an indirect conflict for a third agent. The taxonomy treats these as Safety Situations whose participants and roles can be exposed in a knowledge graph.
 
-    \item[Environment Entities] represent the static infrastructure of the intersection: crosswalks, sidewalks, traffic signals, lane markings, medians, and other built elements that constrain and contextualize agent behavior.
+    \item[Environment Entities] represent the static infrastructure of the intersection that constrains and contextualizes agent behavior. Subcategories follow the elements that \citet{shirazi2017intersection} identify as required to interpret intersection events: \emph{controls} (traffic signals, signal phase, stop signs, yield signs, pedestrian signals), \emph{markings} (lane lines, stop lines, crosswalks, bike lanes, arrows), \emph{road surface} (lanes, medians, refuge islands, channelization), \emph{access elements} (sidewalks, curb cuts, ramps, bus stops), and \emph{vertical elements} (poles, signs, bollards, signal heads, surveillance cameras). Linking dynamic events to these static elements is what enables statements such as ``the cyclist crossed \emph{outside} the crosswalk'' or ``the bus stopped \emph{past} the stop line.''
 \end{description}
 
-By requiring extracted entities to conform to this taxonomy, \system ensures that the knowledge graph captures traffic-relevant semantics and provides a stable basis for visualization and reasoning.
+This five-category structure is intentionally aligned with the way transportation researchers and traffic engineers reason about intersections, as documented by \citet{shirazi2017intersection}: it separates \emph{who} is in the scene from \emph{what they are doing}, distinguishes single-agent behaviors from multi-agent safety situations, and grounds both in the static geometry of the intersection. Requiring entities extracted from VLM-generated narratives to conform to this taxonomy ensures that the resulting knowledge graph captures traffic-relevant semantics, supports filtering and aggregation along axes that domain experts already use, and provides a stable scaffold for the visual grounding and reasoning steps detailed in Chapter~\ref{ch:methodology}.
 
 
 \section{Object Detection and Multi-Object Tracking}
 \label{sec:detection_tracking_theory}
 
-Object detection and multi-object tracking (MOT) are the computer vision techniques that enable \system to localize and follow entities in video, providing the visual grounding that links textual descriptions to observable evidence.
+Object detection and multi-object tracking (MOT) are the computer vision techniques that allow a system to localize and follow entities in video, providing the visual grounding that links textual descriptions to observable evidence.
 
 \subsection{Object Detection}
 
@@ -162,7 +180,7 @@ Object detection is the task of identifying and localizing objects of interest w
 
 \paragraph{Open-vocabulary detection.} Traditional detectors operate over a fixed set of categories defined at training time (\emph{closed vocabulary}). This is a significant limitation for urban scenes, where the set of relevant entities may vary across queries and contexts. Open-vocabulary detectors overcome this constraint by leveraging vision--language alignment: they accept textual descriptions of target categories at inference time and detect objects matching those descriptions, even if the categories were not in the training set.
 
-YOLO-World~\citep{cheng2024yoloworld} is an open-vocabulary extension of the YOLO architecture that integrates CLIP-based text embeddings into the detection pipeline. It encodes category names (or free-form descriptions) as text embeddings and uses them to condition the detection head, enabling real-time detection of arbitrary categories. This capability is critical for \system, where the entities to be grounded are determined dynamically by the knowledge graph---each query may produce a different set of entity descriptions that must be localized in the video.
+YOLO-World~\citep{cheng2024yoloworld} is an open-vocabulary extension of the YOLO architecture that integrates CLIP-based text embeddings into the detection pipeline. It encodes category names (or free-form descriptions) as text embeddings and uses them to condition the detection head, enabling real-time detection of arbitrary categories. This capability is critical for analyst-driven workflows, where the entities to be grounded are determined dynamically by the knowledge graph---each query may produce a different set of entity descriptions that must be localized in the video.
 
 \subsection{Multi-Object Tracking}
 
@@ -176,13 +194,13 @@ While detection identifies objects in individual frames, multi-object tracking (
 
 Each resulting track $\mathcal{T}_j = \{(b_j^{(t)}, t)\}_{t \in \mathcal{F}_j}$ records the sequence of bounding boxes for entity $j$ across the set of frames $\mathcal{F}_j$ where it is visible, along with a persistent identifier. The set of all tracks constitutes a spatiotemporal representation of the scene that supports trajectory visualization and behavioral analysis.
 
-\paragraph{Challenges in urban scenes.} Tracking in dense urban intersections is particularly challenging due to frequent occlusions (vehicles blocking pedestrians), crowded scenes with many similar-looking agents, and complex motion patterns (turns, stops, jaywalking). False identity switches and fragmented tracks can propagate errors into the knowledge graph if a single entity is split into multiple tracks or distinct entities are merged. In \system, these uncertainties are mitigated by exposing tracking results alongside textual descriptions, enabling analysts to detect and correct misalignments through the interface.
+\paragraph{Challenges in urban scenes.} Tracking in dense urban intersections is particularly challenging due to frequent occlusions (vehicles blocking pedestrians), crowded scenes with many similar-looking agents, and complex motion patterns (turns, stops, jaywalking). False identity switches and fragmented tracks can propagate errors into the knowledge graph if a single entity is split into multiple tracks or distinct entities are merged. These uncertainties can be mitigated by exposing tracking results alongside textual descriptions, enabling analysts to detect and correct misalignments through the interface.
 
 
 \section{Semantic Segmentation}
 \label{sec:segmentation}
 
-Semantic segmentation is the task of assigning a class label to every pixel in an image, producing a dense map that delineates the spatial extent of different objects and regions. In \system, semantic segmentation is used to extract static layout masks of intersection infrastructure, providing spatial reference layers that contextualize detected events.
+Semantic segmentation is the task of assigning a class label to every pixel in an image, producing a dense map that delineates the spatial extent of different objects and regions. In urban-video pipelines, semantic segmentation is used to extract static layout masks of intersection infrastructure, providing spatial reference layers that contextualize detected events.
 
 \subsection{Task Definition}
 
@@ -201,9 +219,9 @@ More recently, Transformer-based architectures have been applied to segmentation
 
 The masked-attention mechanism restricts each query's cross-attention to the spatial region of its predicted mask, improving both efficiency and segmentation quality, particularly for small or overlapping objects.
 
-\subsection{Role in \system}
+\subsection{Application to Long-Duration Urban Video}
 
-In \system, Mask2Former is applied to a reference frame of each intersection video to extract static layout masks. These masks identify infrastructure elements such as crosswalks, sidewalks, road surfaces, traffic signals, lane markings, and medians. By selecting a reference frame with minimal dynamic-object occlusion (Sec.~\ref{subsec:mask_extraction}), the segmentation produces a clean spatial map of the intersection's built environment.
+For long-duration intersection footage, Mask2Former can be applied to a reference frame of each video to extract static layout masks. These masks identify infrastructure elements such as crosswalks, sidewalks, road surfaces, traffic signals, lane markings, and medians. By selecting a reference frame with minimal dynamic-object occlusion (Sec.~\ref{subsec:mask_extraction}), the segmentation produces a clean spatial map of the intersection's built environment.
 
 These layout masks serve two purposes in the framework:
 \begin{itemize}
@@ -215,6 +233,6 @@ These layout masks serve two purposes in the framework:
 \section{Final Remarks}
 \label{sec:tf_remarks}
 
-This chapter introduced the five foundational techniques that \system builds upon: vision--language models for generating textual descriptions from video clips, retrieval-augmented generation for query-driven semantic access to large video corpora, knowledge graphs and taxonomies for structuring and constraining entity extraction, object detection and multi-object tracking for localizing and following entities across frames, and semantic segmentation for extracting the static layout of intersection infrastructure. Each technique addresses a specific aspect of the gap between raw video data and interpretable, grounded analysis.
+This chapter introduced the five foundational techniques that underpin a visual analytics workflow for long-duration urban video understanding: vision--language models for generating textual descriptions from video clips, retrieval-augmented generation for query-driven semantic access to large video corpora, knowledge graphs and taxonomies for structuring and constraining entity extraction, object detection and multi-object tracking for localizing and following entities across frames, and semantic segmentation for extracting the static layout of intersection infrastructure. Each technique addresses a specific aspect of the gap between raw video data and interpretable, grounded analysis.
 
-In the following chapter, we detail how these building blocks are integrated into the \system methodology: VLM captioning and RAG indexing form the preprocessing stage, taxonomy-guided entity extraction and knowledge-graph construction drive the narrative augmentation stage, and detection, tracking, and segmentation power the visual grounding that connects textual explanations to concrete video evidence.
+The following chapter details how these building blocks are integrated into a concrete methodology: VLM captioning and RAG indexing form the preprocessing stage, taxonomy-guided entity extraction and knowledge-graph construction drive the narrative augmentation stage, and detection, tracking, and segmentation power the visual grounding that connects textual explanations to concrete video evidence.
