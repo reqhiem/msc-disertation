@@ -95,7 +95,7 @@ The effectiveness of embedding-based retrieval depends critically on the quality
 
 \paragraph{Embedding models.} Modern text embedding models are trained on large-scale corpora to produce dense representations that capture semantic similarity. Models such as Sentence-BERT~\citep{reimers2019sbert} and instruction-tuned embeddings learn to place semantically similar texts close together in the vector space, regardless of surface-level lexical differences. A dedicated embedding model can be used to encode both clip descriptions and user queries into a shared semantic space.
 
-\paragraph{Vector stores.} Vector databases provide infrastructure for storing high-dimensional embeddings and performing efficient similarity search. They typically implement approximate nearest-neighbor algorithms (\emph{e.g.}, HNSW, IVF) that trade a small amount of accuracy for substantial speedups over brute-force search, enabling retrieval latencies suitable for interactive use.
+\paragraph{Vector stores.} Vector databases provide infrastructure for storing high-dimensional embeddings and performing efficient similarity search. They typically implement approximate nearest-neighbor algorithms (\emph{e.g.}, HNSW, IVF) that trade a small amount of accuracy for substantial speedups over brute-force search, enabling retrieval latencies suitable for interactive use. In \system, this infrastructure backs the semantic index over VLM-generated clip descriptions, supporting the interactive retrieval that drives the Chat Panel (Chapter~\ref{ch:methodology}).
 
 
 \section{Knowledge Graphs and Taxonomies}
@@ -111,7 +111,7 @@ A knowledge graph is formally defined as a directed labeled graph $\mathcal{G} =
     \item $\mathcal{E} \subseteq \mathcal{V} \times \mathcal{R} \times \mathcal{V}$ is a set of \emph{edges} (relations), where $\mathcal{R}$ is the set of relation types.
 \end{itemize}
 
-Each edge $(u_s, r, u_o) \in \mathcal{E}$ encodes a directed relationship: entity $u_s$ (subject) is related to entity $u_o$ (object) via relation $r$. For example, in an intersection scenario, the triple (\emph{red car}, \emph{yields-to}, \emph{pedestrian}) captures a specific behavioral interaction between two agents. Knowledge graphs can represent both factual assertions (\emph{e.g.}, entity properties) and relational structures (\emph{e.g.}, causal chains, temporal sequences), making them suitable for capturing the complexity of urban traffic interactions.
+Each edge $(u_s, r, u_o) \in \mathcal{E}$ encodes a directed relationship: entity $u_s$ (subject) is related to entity $u_o$ (object) via relation $r$. For example, in an intersection scenario, the triple (\emph{red car}, \emph{yields-to}, \emph{pedestrian}) captures a specific behavioral interaction between two agents. Knowledge graphs can represent both factual assertions (\emph{e.g.}, entity properties) and relational structures (\emph{e.g.}, causal chains, temporal sequences), making them suitable for capturing the complexity of urban traffic interactions. In \system, this formalism represents the entities and relations extracted from each generated narrative, providing the structured scaffold that the interface grounds against the video (Chapter~\ref{ch:methodology}).
 
 % \subsection{Entity Extraction and Canonicalization}
 

@@ -29,7 +29,7 @@ To operationalize these goals in a visual analytics setting, we specify the foll
 
     \item[T2] \textbf{Entity extraction, taxonomy mapping, and knowledge-graph construction (G2, G3).} From RAG-generated answers, automatically detect entity mentions such as a car turning right or a pedestrian crossing late. Then, map these mentions to a domain-specific taxonomy of intersection events. Instantiate a knowledge graph that captures entity types, roles, and relationships.
 
-    \item[T3] \textbf{Spatiotemporal grounding via detection and tracking (G2, G3).} Run object detection and multi-object tracking over video clips. Associate tracked objects with textual entities from the knowledge graph. Maintain persistent identifiers and trajectories across frames and clips.
+    \item[T3] \textbf{Spatiotemporal grounding via detection and tracking (G2, G3).} Run object detection and multi-object tracking over video clips. Associate tracked objects with textual entities from the knowledge graph. Maintain persistent identifiers and trajectories across frames within each clip.
 
     \item[T4] \textbf{Linked visual encodings for narrative, entities, and video (G2, G3).} Design coordinated views so the augmented narrative, entity list/graph, and video player share common references. Selecting an entity in the text highlights the corresponding track in the video and vice versa.
 
@@ -45,12 +45,12 @@ In the \emph{Preprocessing} stage~(A), segment long-duration street-level record
 
 During \emph{Augmented Narrative Generation}~(B), analysts submit natural-language questions. \system enriches these queries with domain terminology and retrieves relevant clips from the semantic index. It uses a RAG pipeline to compose narrative answers. Entities are extracted and mapped to a taxonomy of intersection events, and then instantiated in a knowledge graph that can be aligned with downstream object detection and tracking results.
 
-Finally, the \emph{Visualization and Interaction} stage~(C) presents these results through an augmented narrative interface that coordinates a video player, a narrative view, and an entity/graph view. Analysts can move smoothly between queries, explanations, and visual evidence to explore and validate safety- and mobility-related patterns across the video corpus.
+Finally, the \emph{Visualization and Interaction} stage~(C) presents these results through an augmented narrative interface that coordinates a video player, a narrative view, and an entity/graph view. Analysts can move smoothly between queries, explanations, and visual evidence to explore and verify safety- and mobility-related patterns across the video corpus.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\textwidth]{01-workflow.png}
-\caption[\system main workflow.]{\system main workflow. (A)~Preprocessing: long videos are segmented into clips, described by a VLM, indexed in a vector store, and accompanied by static layout masks. (B)~Augmented Narrative Generation: the system enriches the user's question, retrieves relevant clips, and composes narrative answers using the precomputed embeddings, knowledge graph, and masks. (C)~Visualization: the interface receives user queries, integrates outputs from all components, and supports interactive exploration and validation of retrieved content. Source: own elaboration.}
+\caption[\system main workflow.]{\system main workflow. (A)~Preprocessing: long videos are segmented into clips, described by a VLM, indexed in a vector store, and accompanied by static layout masks. (B)~Augmented Narrative Generation: the system enriches the user's question, retrieves relevant clips, and composes narrative answers using the precomputed embeddings, knowledge graph, and masks. (C)~Visualization: the interface receives user queries, integrates outputs from all components, and supports interactive exploration and verification of retrieved content. Source: own elaboration.}
 \label{fig:workflow}
 \end{figure}
 
@@ -80,9 +80,9 @@ where $d$ denotes the dimensionality of the embedding space. We store these embe
 \subsection{Static Layout Mask Extraction}
 \label{subsec:mask_extraction}
 
-To provide spatial context for retrieved events and to distinguish moving agents from static infrastructure, \system extracts semantic masks of each intersection's layout. The goal is to obtain a clean representation of the environment (\emph{e.g.}, crosswalks, sidewalks, lanes).
+To provide spatial context for retrieved events and to distinguish moving agents from static infrastructure, \system extracts semantic masks of each intersection's layout. The goal is to obtain a clean representation of the environment (\emph{e.g.}, crosswalks, sidewalks, lanes). Because a single reference frame is used to represent the layout for an entire recording, this procedure assumes static or quasi-static cameras, as in the fixed intersection-corner mounts of the StreetAware dataset~\citep{piadyk2023streetaware}; pan--tilt--zoom or vehicle-mounted cameras would require periodic re-estimation of the layout.
 
-For each video $v$, we first sample $n$ frames uniformly across its duration, denoted $F_{v,1}, \ldots, F_{v,n}$. Each sampled frame is processed with the open-vocabulary detector YOLO-World~\citep{cheng2024yoloworld} to identify dynamic entities such as vehicles, pedestrians, and cyclists. We selected YOLO-World for its state-of-the-art open-vocabulary detection, which allows us to specify the traffic-related categories of interest. To reduce false positives and enhance precision, we apply a detection confidence threshold of 0.65 across all YOLO-World outputs, based on empirical tuning and used consistently in all our experiments.
+For each video $v$, we first sample $n$ frames uniformly across its duration, denoted $F_{v,1}, \ldots, F_{v,n}$. Each sampled frame is processed with the open-vocabulary detector YOLO-World~\citep{cheng2024yoloworld} to identify dynamic entities such as vehicles, pedestrians, and cyclists. We selected YOLO-World for its state-of-the-art open-vocabulary detection, which allows us to specify the traffic-related categories of interest. To reduce false positives and enhance precision, we apply a detection confidence threshold of 0.65 across all YOLO-World outputs. This value was selected empirically for our prototype and dataset rather than as a generally optimal threshold, and is applied consistently throughout our experiments.
 
 Let $N(F_{v,j})$ denote the number of detected objects in frame $F_{v,j}$. We choose as a reference the frame with the lowest detected object count,
 \begin{equation}
@@ -101,7 +101,7 @@ The answer generation stage is the core of \system (Fig.~\ref{fig:workflow}B). I
 
 The video RAG component processes a user's natural-language query through three steps: query enrichment, semantic retrieval, and narrative generation. It produces (1)~a query-aligned narrative answer and (2)~metadata about the selected segments as evidence.
 
-\paragraph{Query Enrichment.} Given a user query $Q$, we first expand it into an enriched query $Q'$ to better match the indexed clip descriptions. A language model augments $Q$ with traffic-specific terminology, paraphrases, and contextual hints drawn from a domain context $\mathcal{K}$ (\emph{e.g.}, intersection events and entities) as $Q' = \text{LLM}(Q, \mathcal{K})$. This improves both recall and safety: enriched queries reduce vocabulary mismatch and act as semantic guardrails by preventing invalid or out-of-domain questions.
+\paragraph{Query Enrichment.} Given a user query $Q$, we first expand it into an enriched query $Q'$ to better match the indexed clip descriptions. A language model augments $Q$ with traffic-specific terminology, paraphrases, and contextual hints drawn from a domain context $\mathcal{K}$ (\emph{e.g.}, intersection events and entities) as $Q' = \text{LLM}(Q, \mathcal{K})$. Enriched queries can reduce vocabulary mismatch between informally phrased questions and the indexed descriptions; combined with the domain context $\mathcal{K}$, the enrichment step also helps steer the system toward traffic-related interpretations and discourage out-of-domain questions, although it does not by itself guarantee safe or valid use.
 
 \paragraph{Semantic Retrieval.} We embed the enriched query $Q'$ in the same semantic space as the clip descriptions defined in the preprocessing stage using the embedding model~E:
 \begin{equation}
@@ -113,12 +113,12 @@ The vector database then computes cosine similarity between $\mathbf{q}$ and all
 \begin{equation}
     A = \text{GenerateNarrative}(Q, C_{v,i}, D_{v,i}, t_{v,i}).
 \end{equation}
-The answer $A$ follows domain terminology and explicitly references intersection entities, behaviors, and safety situations. In the next stage, we convert $A$ into a structured representation and align its entities with the video content.
+The answer $A$ follows domain terminology and explicitly references intersection entities, behaviors, and safety situations. In the current prototype, the narrative answer is generated primarily from the highest-ranked clip, while the remaining top-$k$ results are exposed through the Related Clips Timeline (Sec.~\ref{subsec:timeline}) as alternative evidence for comparison; this keeps the answer focused while preserving access to semantically similar clips. Follow-up questions remain anchored to the current clip's retrieved context rather than necessarily triggering a new retrieval, unless the analyst broadens the search. In the next stage, we convert $A$ into a structured representation and align its entities with the video content.
 
 \subsection{Taxonomy-Guided Entity Alignment}
 \label{subsec:entity_alignment}
 
-Raw answers can be long and difficult to interpret. To help analysts understand and validate the generated narratives, \system augments them with a structured, grounded representation. This process has two parts---knowledge graph construction and entity grounding---whose main components are summarized in Fig.~\ref{fig:taxonomy_alignment}.
+Raw answers can be long and difficult to interpret. To help analysts understand and verify the generated narratives, \system augments them with a structured, grounded representation. This process has two parts---knowledge graph construction and entity grounding---whose main components are summarized in Fig.~\ref{fig:taxonomy_alignment}.
 
 \begin{figure}[H]
 \centering
@@ -146,13 +146,15 @@ For \emph{dynamic entities} (\emph{e.g.}, vehicles, pedestrians), we use YOLO-Wo
 
 For \emph{static environment entities} (\emph{e.g.}, crosswalks, signals, lane markings), grounding uses the precomputed layout masks $\mathcal{M}_v$ for the corresponding video. We select only those masks whose class appears in the entity set: $\mathcal{M}_{\text{active}} = \{M \in \mathcal{M}_v \mid \text{class}(M) \in \text{classes}(\mathcal{V}^*)\}$. Restricting to $\mathcal{M}_{\text{active}}$ avoids visual clutter and focuses attention on environmental elements relevant to the current answer.
 
+Not every entity can be localized: mentions that fall outside the detector's effective vocabulary, or that are too small or heavily occluded, may have no matching detection or track. Rather than silently discarding them, \system retains such mentions as \emph{ungrounded} nodes in the knowledge graph and marks them as lacking direct visual support in the interface, so that analysts can distinguish entities verified against the video from those that still require manual inspection (see Chapter~\ref{ch:discussion}).
+
 Together, the knowledge graph and grounding engine connect textual explanations to concrete visual evidence, enabling the interface to highlight entities in both the narrative and the video and to support entity-centric exploration of complex intersection scenes.
 
 
 \section{Interface}
 \label{sec:system}
 
-The \system interface (Fig.~\ref{fig:interface}) is designed as an interactive visual analytics environment centered on an augmented conversational experience. It supports the exploration, retrieval, and validation of specific events in long-duration urban videos by tightly coupling narrative answers, entity-level structures, and video evidence. The interface is organized into three coordinated components: the Chat Panel, the Video Player with tracking overlays, and the Related Clips Timeline.
+The \system interface (Fig.~\ref{fig:interface}) is designed as an interactive visual analytics environment centered on an augmented conversational experience. It supports the exploration, retrieval, and verification of specific events in long-duration urban videos by tightly coupling narrative answers, entity-level structures, and video evidence. The interface is organized into three coordinated components: the Chat Panel, the Video Player with tracking overlays, and the Related Clips Timeline.
 
 \begin{figure}[H]
 \centering
