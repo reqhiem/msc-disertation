@@ -113,13 +113,13 @@ A knowledge graph is formally defined as a directed labeled graph $\mathcal{G} =
 
 Each edge $(u_s, r, u_o) \in \mathcal{E}$ encodes a directed relationship: entity $u_s$ (subject) is related to entity $u_o$ (object) via relation $r$. For example, in an intersection scenario, the triple (\emph{red car}, \emph{yields-to}, \emph{pedestrian}) captures a specific behavioral interaction between two agents. Knowledge graphs can represent both factual assertions (\emph{e.g.}, entity properties) and relational structures (\emph{e.g.}, causal chains, temporal sequences), making them suitable for capturing the complexity of urban traffic interactions.
 
-\subsection{Entity Extraction and Canonicalization}
+% \subsection{Entity Extraction and Canonicalization}
 
-Constructing a knowledge graph from free-form text requires two key steps: entity extraction and canonicalization.
+% Constructing a knowledge graph from free-form text requires two key steps: entity extraction and canonicalization.
 
-\paragraph{Entity extraction} identifies mentions of relevant entities in the text and classifies them according to predefined types. In NLP, this task is known as Named Entity Recognition (NER), though in our context the entities are domain-specific (\emph{e.g.}, vehicles, pedestrians, traffic signals) rather than traditional named entities (\emph{e.g.}, person names, organizations). Modern LLM-based extractors can perform this task in a zero-shot or few-shot manner by prompting the model with the desired entity types and relation schemas.
+% \paragraph{Entity extraction} identifies mentions of relevant entities in the text and classifies them according to predefined types. In NLP, this task is known as Named Entity Recognition (NER), though in our context the entities are domain-specific (\emph{e.g.}, vehicles, pedestrians, traffic signals) rather than traditional named entities (\emph{e.g.}, person names, organizations). Modern LLM-based extractors can perform this task in a zero-shot or few-shot manner by prompting the model with the desired entity types and relation schemas.
 
-\paragraph{Canonicalization} (also called entity resolution or coreference resolution) merges multiple mentions that refer to the same real-world entity. For example, ``a red car'' and ``the vehicle'' in the same scene description may refer to the same actor. This step is critical for producing a clean, deduplicated graph $\mathcal{G}^*$ with enriched node attributes. In practice, canonicalization can combine lexical overlap heuristics with LLM-based coreference scoring.
+% \paragraph{Canonicalization} (also called entity resolution or coreference resolution) merges multiple mentions that refer to the same real-world entity. For example, ``a red car'' and ``the vehicle'' in the same scene description may refer to the same actor. This step is critical for producing a clean, deduplicated graph $\mathcal{G}^*$ with enriched node attributes. In practice, canonicalization can combine lexical overlap heuristics with LLM-based coreference scoring.
 
 \subsection{The Role of Taxonomies}
 
@@ -150,12 +150,13 @@ A natural reference point for a domain-specific taxonomy of urban intersection e
     \item[Safety Situations] describe interaction patterns involving two or more agents, organized along the \emph{traffic-conflict continuum} that underlies transportation-safety research and is reviewed in depth by \citet{shirazi2017intersection}:
     \begin{itemize}
         \item \emph{Encounter}: two or more agents occupy spatially or temporally adjacent regions of the intersection without one constraining the other (\emph{e.g.}, a pedestrian crossing while a car is far away). Encounters are the baseline rate against which conflicts are normalized.
-        \item \emph{Conflict}: trajectories converge on a shared point in space and time so that, absent corrective action, a collision would result. Conflicts are typically characterized by \emph{surrogate safety measures} reviewed in the survey:
-        \begin{itemize}
-            \item \emph{Time-to-Collision} (TTC): the time remaining for two converging agents to collide if both maintain their current speed and heading.
-            \item \emph{Post-Encroachment Time} (PET): the time gap between the moment the first agent leaves a shared conflict point and the moment the second arrives. PET is widely used for crossing or angled conflicts where one agent has already passed the conflict point.
-            \item \emph{Gap acceptance and critical gap}: whether a crossing pedestrian or merging vehicle accepted the temporal gap offered by an oncoming stream, and whether that gap was below the critical-gap threshold for the geometry.
-        \end{itemize}
+        \item \emph{Conflict}: trajectories converge on a shared point in space and time so that, absent corrective action, a collision would result.
+        % Conflicts are typically characterized by \emph{surrogate safety measures} reviewed in the survey:
+        % \begin{itemize}
+        %     \item \emph{Time-to-Collision} (TTC): the time remaining for two converging agents to collide if both maintain their current speed and heading.
+        %     \item \emph{Post-Encroachment Time} (PET): the time gap between the moment the first agent leaves a shared conflict point and the moment the second arrives. PET is widely used for crossing or angled conflicts where one agent has already passed the conflict point.
+        %     \item \emph{Gap acceptance and critical gap}: whether a crossing pedestrian or merging vehicle accepted the temporal gap offered by an oncoming stream, and whether that gap was below the critical-gap threshold for the geometry.
+        % \end{itemize}
         Conflict severity is graded from \emph{slight} (small evasive action) to \emph{serious} (hard braking, abrupt swerve, near-miss).
         \item \emph{Crash}: actual physical contact between agents, the rarest and most consequential outcome, but the one that most surveillance pipelines are ultimately calibrated against.
     \end{itemize}
