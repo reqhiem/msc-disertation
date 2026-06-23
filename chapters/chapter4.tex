@@ -113,7 +113,9 @@ The vector database then computes cosine similarity between $\mathbf{q}$ and all
 \begin{equation}
     A = \text{GenerateNarrative}(Q, C_{v,i}, D_{v,i}, t_{v,i}).
 \end{equation}
+
 The answer $A$ follows domain terminology and explicitly references intersection entities, behaviors, and safety situations. In the current prototype, the narrative answer is generated primarily from the highest-ranked clip, while the remaining top-$k$ results are exposed through the Related Clips Timeline (Sec.~\ref{subsec:timeline}) as alternative evidence for comparison; this keeps the answer focused while preserving access to semantically similar clips. Follow-up questions remain anchored to the current clip's retrieved context rather than necessarily triggering a new retrieval, unless the analyst broadens the search. In the next stage, we convert $A$ into a structured representation and align its entities with the video content.
+
 
 \subsection{Taxonomy-Guided Entity Alignment}
 \label{subsec:entity_alignment}

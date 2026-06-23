@@ -10,9 +10,11 @@ This chapter provides a critical analysis of the findings, discusses the broader
 
 \paragraph{Integration challenges and semantic drift.} Relying on multiple heterogeneous---and largely black-box---foundation models introduces cascading sources of error. Miscaptioned clips may degrade retrieval quality, noisy extractions can propagate into the knowledge graph, and imperfect detections weaken links between textual entities and visual evidence. We therefore treat VLM-generated descriptions as hypotheses rather than authoritative interpretations. Analysts verify them through visual grounding by comparing textual claims with detected objects and trajectories, and by synchronizing video playback.
 
+
 However, entity extraction remains vulnerable: if the LLM diverges from the taxonomy or coreference resolution fails, the graph may drift from the scene (\emph{e.g.}, splitting a single vehicle into multiple nodes or conflating distinct actors). The interface mitigates these effects by co-presenting text, structure, and video, allowing analysts to interrogate inconsistencies and verify outputs against the visual evidence.
 
 \paragraph{Bridging narratives and grounded evidence.} Although VLMs and LLMs can generate fine-grained descriptions (\emph{e.g.}, \emph{``a pedestrian pushing a stroller''}), open-vocabulary detectors such as YOLO-World typically operate at broader categorical levels and may fail to reliably ground these attributes. Across our experiments, we observed three common failure modes: (1)~\emph{grounding misses}, where described entities are not localized or tracked; (2)~\emph{entity misalignment}, where behaviors are attributed to incorrect visual instances; and (3)~\emph{semantic over-interpretation}, where the LLM labels ambiguous interactions as conflicts or safety threats. Currently, entities that cannot be localized remain as ungrounded nodes in the knowledge graph, which may bias interpretation if not clearly surfaced. Exposing such uncertainties and low-confidence entities is therefore important to maintain transparency and support analyst verification. These failure modes do not invalidate the workflow; rather, they motivate the visual analytics design: the system is intended to expose uncertain links and allow analysts to inspect them, not to replace expert judgment. The case studies should therefore be read as examples of how the interface supports inspection under uncertainty, rather than as proof of automatic event-detection accuracy.
+
 
 \section{Ethical Considerations}
 \label{sec:ethical}
@@ -26,7 +28,17 @@ Acknowledging the fine line between surveillance-driven technology and systems d
 
 \paragraph{Model dependence.} A key limitation of \system is its reliance on proprietary, cloud-hosted LLMs and VLMs, whose internal reasoning is not fully interpretable. Our design therefore links each generated claim to its originating clips, detected objects, and taxonomy-constrained entities, enabling analysts to audit outputs within a human-in-the-loop workflow. This reliance limits reproducibility, raises cost and privacy concerns, and ties latency to network and API conditions. On the visual analytics side, we currently treat model outputs as point estimates, which can obscure uncertainty in captioning, retrieval, and grounding.
 
-\paragraph{A research agenda.} Rather than a list of disconnected extensions, we read the limitations above as defining a coherent research program organized around a single question: \emph{how to turn a black-box, cloud-dependent prototype into a trustworthy and deployable instrument for urban video analysis.} We group the most promising directions into three thrusts, each building directly on a limitation identified above and each, we believe, large enough to anchor a follow-up study.
+\paragraph{Future directions.} Building on these results, we organized around a single question: \emph{how to turn a black-box, cloud-dependent prototype into a trustworthy and deployable instrument for urban video analysis.} We group the most promising directions into three thrusts, each building directly on a limitation identified above and each, we believe, large enough to anchor a follow-up study.
+
+% \begin{itemize}
+%     \item \textbf{Uncertainty-aware grounding:} propagate uncertainty from captioning, retrieval, and detection into the interface and explicitly flag ungrounded or low-confidence entities.
+%     \item \textbf{Model independence:} reduce dependence on proprietary cloud models by exploring open or locally deployable VLM/LLM alternatives.
+%     \item \textbf{Scalability:} scale camera indexing and preprocessing to larger networks through incremental processing and more efficient retrieval strategies.
+%     \item \textbf{Multimodal expansion:} incorporate additional modalities such as audio or sensor signals when available.
+%     \item \textbf{Interactive refinement:} enable analysts to correct entity labels, merge/split nodes, and flag false positives, feeding these edits back into retrieval and extraction to improve robustness over time.
+% \end{itemize}
+
+% We also plan to strengthen privacy protection and misuse prevention through more robust query filtering, anonymization pipelines, and audit mechanisms.
 
 \begin{itemize}
     \item \textbf{Trustworthy, uncertainty-aware grounding.} \system currently treats model outputs as point estimates and surfaces ungrounded entities only weakly. The immediate step is to propagate uncertainty from captioning, retrieval, and detection into the interface and to flag low-confidence or ungrounded entities explicitly. Building on this, the system could let analysts correct entity labels, merge or split nodes, and reject false positives, feeding those edits back into retrieval and extraction as a human-in-the-loop signal. A natural follow-up would then ask whether such uncertainty-aware, correctable grounding measurably improves analyst trust and error detection---precisely the question our case-study evaluation cannot yet answer, and the one that most clearly motivates a controlled user study.
