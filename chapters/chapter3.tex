@@ -83,7 +83,7 @@ and returns the top-$k$ most relevant documents $\mathcal{R}_k = \{D_{(1)}, D_{(
 \begin{equation}
     A = \text{LLM}(Q, \mathcal{R}_k).
 \end{equation}
-The generation step produces a coherent narrative that integrates evidence from the retrieved documents while following the user's information need.
+The generation step produces a coherent narrative that integrates evidence from the retrieved documents while following the user's information need. While standard RAG conditions generation on all top-$k$ retrieved documents, the prototype developed in this work (Chapter~\ref{ch:methodology}) drives the primary narrative from the single top-ranked clip to keep the explanation focused, while exposing the remaining candidates for visual comparison.
 
 \subsection{Query Enrichment}
 
